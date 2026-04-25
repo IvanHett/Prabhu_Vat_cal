@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supermarket VAT Calculator</title>
+  <style>
+    :root {
+      --bg-dark: #0b1220;
+      --bg-light: #172036;
+      --card: rgba(255, 255, 255, 0.94);
+      --primary: #1f8a70;
+      --primary-strong: #166f59;
+      --primary-soft: #e8f6f1;
+      --text: #0f172a;
+      --muted: #5b6475;
+      --danger: #b91c1c;
+      --input-border: #c8ceda;
+      --result-border: #dbe2ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 10% 20%, #31436f 0%, transparent 45%),
+        radial-gradient(circle at 90% 80%, #1d8a70 0%, transparent 40%),
+        linear-gradient(160deg, var(--bg-dark), var(--bg-light));
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 20px 50px rgba(3, 9, 21, 0.35);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.2px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--primary-strong);
+      background: var(--primary-soft);
+      border: 1px solid #cbeee2;
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+
+    p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .store-photo {
+      margin: 0 0 18px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #d4deea;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+    }
+
+    .store-photo img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #243246;
+      font-size: 0.95rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      font-size: 1rem;
+      color: #111827;
+      background: #ffffff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(31, 138, 112, 0.14);
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      background: linear-gradient(180deg, var(--primary), var(--primary-strong));
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.12s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 18px rgba(22, 111, 89, 0.28);
+    }
+
+    button:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .error {
+      color: var(--danger);
+      font-weight: 600;
+      margin-top: 12px;
+      min-height: 20px;
+      font-size: 0.92rem;
+    }
+
+    .results {
+      margin-top: 18px;
+      background: #fcfdff;
+      border: 1px solid var(--result-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .key {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .value {
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .row.total {
+      background: var(--primary-soft);
+      margin: 8px -8px -4px;
+      padding: 12px 8px;
+      border-radius: 10px;
+      border-bottom: none;
+    }
+
+    .row.total .key,
+    .row.total .value {
+      color: #0d5b48;
+      font-weight: 800;
+    }
+
+    .credit {
+      margin-top: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.87rem;
+      line-height: 1.5;
+      padding-top: 12px;
+      border-top: 1px dashed #d9e2ef;
+    }
+
+    .credit strong {
+      color: #1f2f46;
+      font-weight: 700;
+    }
+
+    @media (max-width: 560px) {
+      .card {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="title-wrap">
+      <span class="badge">Store Tools</span>
+      <h1>VAT Calculator</h1>
+    </div>
+    <p>VAT set to 20% by default.</p>
+    <div class="store-photo">
+      <img src="Matthew’s_Convenience_Store_-_Google_Maps_-_Ivan_H0425232103.png" alt="Mathew Supermarket store photo" />
+    </div>
+
+    <div class="field">
+      <label for="buyingPrice">Buying price</label>
+      <input id="buyingPrice" type="number" step="0.01" min="0" placeholder="e.g. 10.00" />
+    </div>
+
+    <div class="field">
+      <label for="sellingPrice">Selling price</label>
+      <input id="sellingPrice" type="number" step="0.01" min="0" placeholder="e.g. 15.00" />
+    </div>
+
+    <div class="field">
+      <label for="vatRate">VAT rate (%)</label>
+      <input id="vatRate" type="number" step="0.01" min="0" value="20" />
+    </div>
+
+    <button id="calculateBtn" type="button">Calculate</button>
+    <div id="error" class="error"></div>
+
+    <section class="results">
+      <div class="row">
+        <span class="key">Normal margin</span>
+        <span id="normalMargin" class="value">0.00</span>
+      </div>
+      <div class="row">
+        <span class="key">You pay government</span>
+        <span id="governmentPay" class="value">0.00</span>
+      </div>
+      <div class="row total">
+        <span class="key">Clean margin</span>
+        <span id="cleanMargin" class="value">0.00</span>
+      </div>
+    </section>
+
+    <div class="credit">
+      Made by <strong>Ivan</strong> for <strong>Mathew Supermarket</strong><br />
+      Contact: <strong>07902350132</strong>
+    </div>
+  </main>
+
+  <script>
+    const buyingInput = document.getElementById("buyingPrice");
+    const sellingInput = document.getElementById("sellingPrice");
+    const vatInput = document.getElementById("vatRate");
+    const calculateBtn = document.getElementById("calculateBtn");
+    const errorEl = document.getElementById("error");
+    const normalMarginEl = document.getElementById("normalMargin");
+    const governmentPayEl = document.getElementById("governmentPay");
+    const cleanMarginEl = document.getElementById("cleanMargin");
+
+    const formatMoney = (value) => Number(value).toFixed(2);
+
+    function calculateVat() {
+      const buyingPrice = parseFloat(buyingInput.value);
+      const sellingPrice = parseFloat(sellingInput.value);
+      const vatPercent = parseFloat(vatInput.value);
+
+      if ([buyingPrice, sellingPrice, vatPercent].some(Number.isNaN)) {
+        errorEl.textContent = "Please enter valid numbers in all fields.";
+        return;
+      }
+
+      const VAT = vatPercent / 100;
+      const normalMargin = sellingPrice - buyingPrice;
+      const uPayGovernment = normalMargin * VAT;
+      const cleanMargin = normalMargin - uPayGovernment;
+
+      normalMarginEl.textContent = formatMoney(normalMargin);
+      governmentPayEl.textContent = formatMoney(uPayGovernment);
+      cleanMarginEl.textContent = formatMoney(cleanMargin);
+      errorEl.textContent = "";
+    }
+
+    calculateBtn.addEventListener("click", calculateVat);
+  </script>
+</body>
+</html>
